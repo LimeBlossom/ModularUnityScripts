@@ -8,13 +8,16 @@ public class DieAction : MonoBehaviour, IActivatable
 
     public void Activate()
     {
-        if (toDie != null)
+        GameObject target = toDie != null ? toDie : gameObject;
+        // Destroy is deferred to the end of the frame in play mode and refused in edit mode (EditMode tests);
+        // DestroyImmediate is the edit-mode equivalent, so a test can see the piece gone at once.
+        if (Application.isPlaying)
         {
-            Destroy(toDie);
+            Destroy(target);
         }
         else
         {
-            Destroy(gameObject);
+            DestroyImmediate(target);
         }
     }
 }
