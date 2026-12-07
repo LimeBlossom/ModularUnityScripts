@@ -170,9 +170,16 @@ public class MapStringify : MonoBehaviour
         string toWrite = "";
         foreach (Transform child in toStringify.transform)
         {
+            string objectName = ParseObjectName(child.name);
+            // FutureGoldfish is a child indicator of IceBlock/PresentBox/Penguin that reparents to Map at runtime;
+            // ReadMapChunk cannot spawn it standalone, so omit it from serialized map strings.
+            if (objectName == "FutureGoldfish")
+            {
+                continue;
+            }
             toWrite += GetPositionString(child, snapped);
             toWrite += GetRotationString(child, snapped);
-            toWrite += ParseObjectName(child.name);
+            toWrite += objectName;
             toWrite += "/";
         }
         if (debug)
@@ -210,12 +217,16 @@ public class MapStringify : MonoBehaviour
             eulers = GridMovementController.SnappedRotation(eulers);
         }
 
+        int rx = Mathf.RoundToInt(Mathf.Abs(eulers.x)) % 360;
+        int ry = Mathf.RoundToInt(Mathf.Abs(eulers.y)) % 360;
+        int rz = Mathf.RoundToInt(Mathf.Abs(eulers.z)) % 360;
+
         string toWrite = "";
-        toWrite += Mathf.RoundToInt(Mathf.Abs(eulers.x)).ToString("D3");
+        toWrite += rx.ToString("D3");
         toWrite += eulers.x >= 0 ? "p" : "n";
-        toWrite += Mathf.RoundToInt(Mathf.Abs(eulers.y)).ToString("D3");
+        toWrite += ry.ToString("D3");
         toWrite += eulers.y >= 0 ? "p" : "n";
-        toWrite += Mathf.RoundToInt(Mathf.Abs(eulers.z)).ToString("D3");
+        toWrite += rz.ToString("D3");
         toWrite += eulers.z >= 0 ? "p" : "n";
 
         return toWrite;
@@ -287,7 +298,7 @@ public class MapStringify : MonoBehaviour
         }
         else
         {
-            if(mapChunk.Substring(i) != "CreativeModeBlock" && mapChunk.Substring(i) != "Falling")
+            if(mapChunk.Substring(i) != "CreativeModeBlock" && mapChunk.Substring(i) != "Falling" && mapChunk.Substring(i) != "FutureGoldfish")
             {
                 string prefabName = mapChunk.Substring(i);
                 bool looksLikeName = prefabName.Length <= 64 && System.Text.RegularExpressions.Regex.IsMatch(prefabName, @"^[A-Za-z][A-Za-z0-9_ ()\-]*$");
